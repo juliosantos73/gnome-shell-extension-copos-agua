@@ -12,6 +12,16 @@ export default class CoposExtension extends Extension {
         this._settings.set_int('copos', this._copos);
     }
 
+    _verificarDia() {
+        const hoje = new Date().toDateString();
+
+        if (this._settings.get_string('dia') !== hoje) {
+            this._copos = 0;
+            this._settings.set_int('copos', this._copos);
+            this._settings.set_string('dia', hoje);
+        }
+    }
+
     enable() {
         this._settings = this.getSettings();
 
@@ -22,12 +32,14 @@ export default class CoposExtension extends Extension {
         });
 
         this._copos = this._settings.get_int('copos');
+        this._verificarDia();
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
         this._texto = new St.Label({
             text: `${this._copos}`,
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._botao.menu.addAction('Bebi um copo', () => {
+            this._verificarDia();
             this._copos++;
             this._atualizar();
         });

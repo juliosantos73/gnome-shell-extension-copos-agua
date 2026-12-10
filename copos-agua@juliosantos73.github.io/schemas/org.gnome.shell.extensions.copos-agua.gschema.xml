@@ -5,5 +5,9 @@
             <default>0</default>
             <summary>Copos de água bebidos</summary>
         </key>
+        <key name="dia" type="s">
+            <default>''</default>
+            <summary>Dia da contagem</summary>
+        </key>
     </schema>
 </schemalist>
