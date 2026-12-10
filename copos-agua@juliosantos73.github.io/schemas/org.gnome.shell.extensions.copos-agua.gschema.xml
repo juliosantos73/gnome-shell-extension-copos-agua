@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema id="org.gnome.shell.extensions.copos-agua" path="/org/gnome/shell/extensions/copos-agua/">
+        <key name="copos" type="i">
+            <default>0</default>
+            <summary>Copos de água bebidos</summary>
+        </key>
+    </schema>
+</schemalist>
