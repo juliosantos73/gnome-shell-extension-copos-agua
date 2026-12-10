@@ -6,10 +6,18 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 export default class CoposExtension extends Extension {
+
     _atualizar() {
         this._texto.set_text(`${this._copos}`);
     }
+
     enable() {
+        const caixa = new St.BoxLayout();
+        const icone = new St.Icon({
+            icon_name: 'emoji-food-symbolic',
+            style_class: 'system-status-icon',
+        });
+
         this._copos = 0;
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
         this._texto = new St.Label({
@@ -24,7 +32,10 @@ export default class CoposExtension extends Extension {
             this._copos = 0;
             this._atualizar();
         });
-        this._botao.add_child(this._texto);
+
+        caixa.add_child(icone);
+        caixa.add_child(this._texto);
+        this._botao.add_child(caixa);
         Main.panel.addToStatusArea(this.uuid, this._botao);
     }
 
