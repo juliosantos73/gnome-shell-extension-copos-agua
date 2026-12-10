@@ -9,16 +9,19 @@ export default class CoposExtension extends Extension {
 
     _atualizar() {
         this._texto.set_text(`${this._copos}`);
+        this._settings.set_int('copos', this._copos);
     }
 
     enable() {
+        this._settings = this.getSettings();
+
         const caixa = new St.BoxLayout();
         const icone = new St.Icon({
             icon_name: 'emoji-food-symbolic',
             style_class: 'system-status-icon',
         });
 
-        this._copos = 0;
+        this._copos = this._settings.get_int('copos');
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
         this._texto = new St.Label({
             text: `${this._copos}`,
@@ -41,6 +44,7 @@ export default class CoposExtension extends Extension {
 
     disable() {
         this._botao?.destroy();
+        this._settings = null;
         this._botao = null;
         this._texto = null;
     }
