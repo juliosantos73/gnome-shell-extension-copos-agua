@@ -1,0 +1,7 @@
+{
+    "uuid": "copos-agua@juliosantos73.github.io",
+    "name": "Copos de Água",
+    "description": "Conta os copos de água que bebi hoje.",
+    "shell-version": ["51"],
+    "url": "https://github.com/juliosantos73/gnome-shell-extension-copos-agua"
+}
