@@ -1,0 +1,17 @@
+.copos-titulo {
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.copos-fila {
+    spacing: 8px;
+}
+
+.copos-copo {
+    icon-size: 24px;
+    color: rgba(128, 128, 128, 0.4);
+}
+
+.copos-copo.cheio {
+    color: #3584e4;
+}

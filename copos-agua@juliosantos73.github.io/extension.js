@@ -1,15 +1,48 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import Gio from 'gi://Gio';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
+const META = 8;
+
 export default class CoposExtension extends Extension {
+
+    _criarPainel(desenho) {
+        this._titulo = new St.Label({
+            style_class: 'copos-titulo',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._fila = new St.BoxLayout({style_class: 'copos-fila'});
+        for (let i = 0; i < META; i++)
+            this._fila.add_child(new St.Icon({gicon: desenho, style_class: 'copos-copo'}));
+
+        const painel = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style: 'spacing: 12px; padding: 6px;',
+        });
+        painel.add_child(this._titulo);
+        painel.add_child(this._fila);
+
+        const item = new PopupMenu.PopupBaseMenuItem({reactive: false});
+        item.add_child(painel);
+        this._botao.menu.addMenuItem(item);
+    }
 
     _atualizar() {
         this._texto.set_text(`${this._copos}`);
         this._settings.set_int('copos', this._copos);
+        this._titulo.text = `${this._copos} de ${META} copos`;
+        this._fila.get_children().forEach((copo, i) => {
+            if (i < this._copos)
+                copo.add_style_class_name('cheio');
+            else
+                copo.remove_style_class_name('cheio');
+        });
     }
 
     _verificarDia() {
@@ -25,15 +58,18 @@ export default class CoposExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
 
+        const desenho = Gio.icon_new_for_string(`${this.path}/assets/icons/copo-symbolic.svg`);
+
         const caixa = new St.BoxLayout();
         const icone = new St.Icon({
-            icon_name: 'emoji-food-symbolic',
+            gicon: desenho,
             style_class: 'system-status-icon',
         });
 
         this._copos = this._settings.get_int('copos');
         this._verificarDia();
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
+        this._criarPainel(desenho);
         this._texto = new St.Label({
             text: `${this._copos}`,
             y_align: Clutter.ActorAlign.CENTER,
@@ -51,6 +87,7 @@ export default class CoposExtension extends Extension {
         caixa.add_child(icone);
         caixa.add_child(this._texto);
         this._botao.add_child(caixa);
+        this._atualizar();
         Main.panel.addToStatusArea(this.uuid, this._botao);
     }
 
@@ -59,5 +96,7 @@ export default class CoposExtension extends Extension {
         this._settings = null;
         this._botao = null;
         this._texto = null;
+        this._titulo = null;
+        this._fila = null;
     }
 }
