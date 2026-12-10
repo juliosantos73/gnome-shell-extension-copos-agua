@@ -7,10 +7,15 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 export default class CoposExtension extends Extension {
     enable() {
+        this._copos = 0;
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
         this._texto = new St.Label({
-            text: 'Olá',
+            text: `${this._copos}`,
             y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._botao.menu.addAction('Bebi um copo', () => {
+            this._copos++;
+            this._texto.set_text(`${this._copos}`);
         });
         this._botao.add_child(this._texto);
         Main.panel.addToStatusArea(this.uuid, this._botao);
