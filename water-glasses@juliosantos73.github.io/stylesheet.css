@@ -1,40 +1,40 @@
-.copos-titulo {
+.water-glasses-title {
     font-size: 1.3em;
     font-weight: bold;
 }
 
-.copos-fila {
+.water-glasses-row {
     spacing: 8px;
 }
 
-.copos-copo {
+.water-glasses-glass {
     icon-size: 24px;
     color: rgba(128, 128, 128, 0.4);
 }
 
-.copos-copo.cheio {
+.water-glasses-glass.filled {
     color: #3584e4;
 }
 
-/* Nova implementação */
-.copos-botao {
+/* Clickable glasses and hover preview */
+.water-glasses-button {
     border-radius: 6px;
     padding: 2px;
 }
 
-.copos-botao:hover,
-.copos-botao:focus {
+.water-glasses-button:hover,
+.water-glasses-button:focus {
     background-color: rgba(128, 128, 128, 0.2);
 }
 
-.copos-copo {
+.water-glasses-glass {
     transition-duration: 150ms;
 }
 
-.copos-copo.sugerir-encher {
+.water-glasses-glass.preview-fill {
     color: rgba(53, 132, 228, 0.5);
 }
 
-.copos-copo.cheio.sugerir-esvaziar {
+.water-glasses-glass.filled.preview-empty {
     color: rgba(53, 132, 228, 0.3);
 }

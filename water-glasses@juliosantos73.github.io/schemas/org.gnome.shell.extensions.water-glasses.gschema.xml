@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema id="org.gnome.shell.extensions.water-glasses" path="/org/gnome/shell/extensions/water-glasses/">
+        <key name="glasses" type="i">
+            <default>0</default>
+            <summary>Glasses of water drunk today</summary>
+        </key>
+        <key name="day" type="s">
+            <default>''</default>
+            <summary>Day of the current count</summary>
+        </key>
+    </schema>
+</schemalist>

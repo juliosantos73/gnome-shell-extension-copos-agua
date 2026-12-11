@@ -12,14 +12,14 @@ const GOAL = 8;
 export default class GlassesExtension extends Extension {
 
     _previewGlasses(index) {
-        // index = -1 -> sem rato por cima: limpa a sugestão
+        // index = -1 -> pointer left the row: clear the preview
         const target = index < 0 ? this._glasses
             : index < this._glasses ? index : index + 1;
 
         this._row.get_children().forEach((glass, i) => {
             const icon = glass.child;
-            this._setClass(icon, 'sugerir-encher', i >= this._glasses && i < target);
-            this._setClass(icon, 'sugerir-esvaziar', i < this._glasses && i >= target);
+            this._setClass(icon, 'preview-fill', i >= this._glasses && i < target);
+            this._setClass(icon, 'preview-empty', i < this._glasses && i >= target);
         });
     }
 
@@ -32,11 +32,11 @@ export default class GlassesExtension extends Extension {
 
     _createPanel(gicon) {
         this._title = new St.Label({
-            style_class: 'copos-titulo',
+            style_class: 'water-glasses-title',
             x_align: Clutter.ActorAlign.CENTER,
         });
         this._row = new St.BoxLayout({
-            style_class: 'copos-fila',
+            style_class: 'water-glasses-row',
             reactive: true,
             track_hover: true,
         });
@@ -46,10 +46,10 @@ export default class GlassesExtension extends Extension {
         });
         for (let i = 0; i < GOAL; i++) {
             const glass = new St.Button({
-                style_class: 'copos-botao',
+                style_class: 'water-glasses-button',
                 can_focus: true,
                 track_hover: true,
-                child: new St.Icon({gicon, style_class: 'copos-copo'}),
+                child: new St.Icon({gicon, style_class: 'water-glasses-glass'}),
             });
             glass.connect('clicked', () => this._toggleGlass(i));
             glass.connect('notify::hover', () => {
@@ -74,9 +74,9 @@ export default class GlassesExtension extends Extension {
     _fillGlasses() {
         this._row.get_children().forEach((glass, i) => {
             if (i < this._glasses)
-                glass.child.add_style_class_name('cheio');
+                glass.child.add_style_class_name('filled');
             else
-            glass.child.remove_style_class_name('cheio');
+                glass.child.remove_style_class_name('filled');
         });
     }
 
@@ -84,13 +84,13 @@ export default class GlassesExtension extends Extension {
         this._glasses = Math.max(0, Math.min(GOAL, this._glasses));
 
         this._title.text = this._glasses >= GOAL
-            ? 'Meta atingida!'
-            : `${this._glasses} de ${GOAL} copos`;
+            ? 'Goal reached!'
+            : `${this._glasses} of ${GOAL} glasses`;
 
         this._text.set_text(`${this._glasses}`);
 
-        if (this._settings.get_int('copos') !== this._glasses)
-            this._settings.set_int('copos', this._glasses);
+        if (this._settings.get_int('glasses') !== this._glasses)
+            this._settings.set_int('glasses', this._glasses);
 
         this._fillGlasses();
     }
@@ -98,10 +98,10 @@ export default class GlassesExtension extends Extension {
     _checkDay() {
         const today = new Date().toDateString();
 
-        if (this._settings.get_string('dia') !== today) {
+        if (this._settings.get_string('day') !== today) {
             this._glasses = 0;
-            this._settings.set_int('copos', this._glasses);
-            this._settings.set_string('dia', today);
+            this._settings.set_int('glasses', this._glasses);
+            this._settings.set_string('day', today);
             return true;
         }
         return false;
@@ -109,17 +109,16 @@ export default class GlassesExtension extends Extension {
 
     _toggleGlass(index) {
         this._checkDay();
-        // Copo cheio -> esvazia-o (e os seguintes); copo vazio -> enche até ele
+        // Filled glass -> empty it (and the ones after); empty glass -> fill up to it
         this._glasses = index < this._glasses ? index : index + 1;
         this._update();
         this._previewGlasses(-1);
     }
 
-
     enable() {
         this._settings = this.getSettings();
 
-        const iconFile = Gio.File.new_for_path(`${this.path}/assets/icons/copo-symbolic.svg`);
+        const iconFile = Gio.File.new_for_path(`${this.path}/assets/icons/glass-symbolic.svg`);
         const gicon = new Gio.FileIcon({file: iconFile});
 
         const box = new St.BoxLayout();
@@ -128,10 +127,10 @@ export default class GlassesExtension extends Extension {
             style_class: 'system-status-icon',
         });
 
-        this._glasses = this._settings.get_int('copos');
+        this._glasses = this._settings.get_int('glasses');
         this._checkDay();
 
-        this._button = new PanelMenu.Button(0.5, 'Copos de Água');
+        this._button = new PanelMenu.Button(0.5, 'Water Glasses');
         this._createPanel(gicon);
 
         this._text = new St.Label({
@@ -140,7 +139,7 @@ export default class GlassesExtension extends Extension {
         });
 
         this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this._button.menu.addAction('Zerar', () => {
+        this._button.menu.addAction('Reset', () => {
             this._glasses = 0;
             this._update();
         });

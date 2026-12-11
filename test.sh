@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")" || exit
-UUID="copos-agua@juliosantos73.github.io"
+UUID="water-glasses@juliosantos73.github.io"
 XDG_DATA_HOME="$(mktemp -d)"
 export XDG_DATA_HOME
 mkdir -p "$XDG_DATA_HOME/gnome-shell/extensions"

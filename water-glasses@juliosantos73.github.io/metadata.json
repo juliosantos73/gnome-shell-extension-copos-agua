@@ -1,0 +1,8 @@
+{
+    "uuid": "water-glasses@juliosantos73.github.io",
+    "name": "Water Glasses",
+    "description": "Track how many glasses of water you drink each day. Click the glasses in the menu to mark or unmark them. The counter resets every day.",
+    "shell-version": ["51"],
+    "settings-schema": "org.gnome.shell.extensions.water-glasses",
+    "url": "https://github.com/juliosantos73/gnome-shell-extension-copos-agua"
+}
