@@ -69,6 +69,15 @@ export default class GlassesExtension extends Extension {
         return false;
     }
 
+    _drink() {
+        this._checkDay()
+        if (this._glasses >= GOAL)
+            return;
+        this._glasses++;
+        this._update();
+    }
+
+
     enable() {
         this._settings = this.getSettings();
 
@@ -85,6 +94,20 @@ export default class GlassesExtension extends Extension {
         this._checkDay();
 
         this._button = new PanelMenu.Button(0.5, 'Copos de Água');
+        this._button._clickGesture.required_button = Clutter.BUTTON_SECONDARY;
+        const drinkGesture = new Clutter.ClickGesture({
+            required_button: Clutter.BUTTON_PRIMARY,
+            recognize_on_press: true,
+        });
+        drinkGesture.connect('recognize', () => {
+            this._checkDay();
+            if (this._glasses >= GOAL)
+                this._button.menu.toggle();
+            else
+                this._drink();
+        });
+        this._button.add_action(drinkGesture);
+
         this._createPanel(gicon);
 
         this._text = new St.Label({
@@ -92,11 +115,7 @@ export default class GlassesExtension extends Extension {
             y_align: Clutter.ActorAlign.CENTER,
         });
 
-        this._drinkMenuItem = this._button.menu.addAction('Bebi um copo', () => {
-            this._checkDay();
-            this._glasses++;
-            this._update();
-        });
+        this._drinkMenuItem = this._button.menu.addAction('Bebi um copo', () => this._drink());
 
         this._button.menu.addAction('Zerar', () => {
             this._glasses = 0;
