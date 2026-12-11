@@ -68,13 +68,17 @@ export default class CoposExtension extends Extension {
     }
 
     _habilitarBotao() {
-        this._itemMenuBebi.set_reactive(true);
-        this._itemMenuBebi.remove_style_class_name('insensitive');
+        if (this._itemMenuBebi) {
+            this._itemMenuBebi.set_reactive(true);
+            this._itemMenuBebi.remove_style_class_name('insensitive');
+        }
     }
 
     _desabilitarBotao() {
-        this._itemMenuBebi.set_reactive(false);
-        this._itemMenuBebi.add_style_class_name('insensitive');
+        if (this._itemMenuBebi) {
+            this._itemMenuBebi.set_reactive(false);
+            this._itemMenuBebi.add_style_class_name('insensitive');
+        }
     }
 
     enable() {
@@ -115,6 +119,7 @@ export default class CoposExtension extends Extension {
         this._botao.add_child(caixa);
 
         this._atualizar();
+
         Main.panel.addToStatusArea(this.uuid, this._botao);
     }
 
