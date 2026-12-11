@@ -15,3 +15,26 @@
 .copos-copo.cheio {
     color: #3584e4;
 }
+
+/* Nova implementação */
+.copos-botao {
+    border-radius: 6px;
+    padding: 2px;
+}
+
+.copos-botao:hover,
+.copos-botao:focus {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+.copos-copo {
+    transition-duration: 150ms;
+}
+
+.copos-copo.sugerir-encher {
+    color: rgba(53, 132, 228, 0.5);
+}
+
+.copos-copo.cheio.sugerir-esvaziar {
+    color: rgba(53, 132, 228, 0.3);
+}

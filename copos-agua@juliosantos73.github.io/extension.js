@@ -11,14 +11,53 @@ const GOAL = 8;
 
 export default class GlassesExtension extends Extension {
 
+    _previewGlasses(index) {
+        // index = -1 -> sem rato por cima: limpa a sugestão
+        const target = index < 0 ? this._glasses
+            : index < this._glasses ? index : index + 1;
+
+        this._row.get_children().forEach((glass, i) => {
+            const icon = glass.child;
+            this._setClass(icon, 'sugerir-encher', i >= this._glasses && i < target);
+            this._setClass(icon, 'sugerir-esvaziar', i < this._glasses && i >= target);
+        });
+    }
+
+    _setClass(actor, name, enabled) {
+        if (enabled)
+            actor.add_style_class_name(name);
+        else
+            actor.remove_style_class_name(name);
+    }
+
     _createPanel(gicon) {
         this._title = new St.Label({
             style_class: 'copos-titulo',
             x_align: Clutter.ActorAlign.CENTER,
         });
-        this._row = new St.BoxLayout({style_class: 'copos-fila'});
-        for (let i = 0; i < GOAL; i++)
-            this._row.add_child(new St.Icon({gicon, style_class: 'copos-copo'}));
+        this._row = new St.BoxLayout({
+            style_class: 'copos-fila',
+            reactive: true,
+            track_hover: true,
+        });
+        this._row.connect('notify::hover', () => {
+            if (!this._row.hover)
+                this._previewGlasses(-1);
+        });
+        for (let i = 0; i < GOAL; i++) {
+            const glass = new St.Button({
+                style_class: 'copos-botao',
+                can_focus: true,
+                track_hover: true,
+                child: new St.Icon({gicon, style_class: 'copos-copo'}),
+            });
+            glass.connect('clicked', () => this._toggleGlass(i));
+            glass.connect('notify::hover', () => {
+                if (glass.hover)
+                    this._previewGlasses(i);
+            });
+            this._row.add_child(glass);
+        }
 
         const panel = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
@@ -35,9 +74,9 @@ export default class GlassesExtension extends Extension {
     _fillGlasses() {
         this._row.get_children().forEach((glass, i) => {
             if (i < this._glasses)
-                glass.add_style_class_name('cheio');
+                glass.child.add_style_class_name('cheio');
             else
-                glass.remove_style_class_name('cheio');
+            glass.child.remove_style_class_name('cheio');
         });
     }
 
@@ -48,7 +87,6 @@ export default class GlassesExtension extends Extension {
             ? 'Meta atingida!'
             : `${this._glasses} de ${GOAL} copos`;
 
-        this._drinkMenuItem.setSensitive(this._glasses < GOAL);
         this._text.set_text(`${this._glasses}`);
 
         if (this._settings.get_int('copos') !== this._glasses)
@@ -69,12 +107,12 @@ export default class GlassesExtension extends Extension {
         return false;
     }
 
-    _drink() {
-        this._checkDay()
-        if (this._glasses >= GOAL)
-            return;
-        this._glasses++;
+    _toggleGlass(index) {
+        this._checkDay();
+        // Copo cheio -> esvazia-o (e os seguintes); copo vazio -> enche até ele
+        this._glasses = index < this._glasses ? index : index + 1;
         this._update();
+        this._previewGlasses(-1);
     }
 
 
@@ -94,20 +132,6 @@ export default class GlassesExtension extends Extension {
         this._checkDay();
 
         this._button = new PanelMenu.Button(0.5, 'Copos de Água');
-        this._button._clickGesture.required_button = Clutter.BUTTON_SECONDARY;
-        const drinkGesture = new Clutter.ClickGesture({
-            required_button: Clutter.BUTTON_PRIMARY,
-            recognize_on_press: true,
-        });
-        drinkGesture.connect('recognize', () => {
-            this._checkDay();
-            if (this._glasses >= GOAL)
-                this._button.menu.toggle();
-            else
-                this._drink();
-        });
-        this._button.add_action(drinkGesture);
-
         this._createPanel(gicon);
 
         this._text = new St.Label({
@@ -115,8 +139,7 @@ export default class GlassesExtension extends Extension {
             y_align: Clutter.ActorAlign.CENTER,
         });
 
-        this._drinkMenuItem = this._button.menu.addAction('Bebi um copo', () => this._drink());
-
+        this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._button.menu.addAction('Zerar', () => {
             this._glasses = 0;
             this._update();
@@ -143,6 +166,5 @@ export default class GlassesExtension extends Extension {
         this._text = null;
         this._title = null;
         this._row = null;
-        this._drinkMenuItem = null;
     }
 }
