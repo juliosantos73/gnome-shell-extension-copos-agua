@@ -1,18 +1,17 @@
 import Clutter from 'gi://Clutter';
-import St from 'gi://St';
-
 import Gio from 'gi://Gio';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const META = 8;
 
 export default class CoposExtension extends Extension {
 
-    _criarPainel(desenho) {
+    _createPanel(desenho) {
         this._titulo = new St.Label({
             style_class: 'copos-titulo',
             x_align: Clutter.ActorAlign.CENTER,
@@ -33,7 +32,7 @@ export default class CoposExtension extends Extension {
         this._botao.menu.addMenuItem(item);
     }
 
-    _encherCopos() {
+    _fillGlasses() {
         this._fila.get_children().forEach((copo, i) => {
             if (i < this._copos)
                 copo.add_style_class_name('cheio');
@@ -42,49 +41,39 @@ export default class CoposExtension extends Extension {
         });
     }
 
-    _atualizar() {
-        if (this._copos >= META) {
-            this._copos = META;
-            this._titulo.text = 'Meta atingida!';
-            this._desabilitarBotao();
-        } else {
-            this._titulo.text = `${this._copos} de ${META} copos`;
-            this._habilitarBotao();
-        }
+    _update() {
+        this._copos = Math.max(0, Math.min(META, this._copos));
 
+        this._titulo.text = this._copos >= META
+            ? 'Meta atingida!'
+            : `${this._copos} de ${META} copos`;
+
+        this._itemMenuBebi.setSensitive(this._copos < META);
         this._texto.set_text(`${this._copos}`);
-        this._settings.set_int('copos', this._copos);
-        this._encherCopos();
+
+        if (this._settings.get_int('copos') !== this._copos)
+            this._settings.set_int('copos', this._copos);
+
+        this._fillGlasses();
     }
 
-    _verificarDia() {
+    _checkDay() {
         const hoje = new Date().toDateString();
 
         if (this._settings.get_string('dia') !== hoje) {
             this._copos = 0;
             this._settings.set_int('copos', this._copos);
             this._settings.set_string('dia', hoje);
+            return true;
         }
-    }
-
-    _habilitarBotao() {
-        if (this._itemMenuBebi) {
-            this._itemMenuBebi.set_reactive(true);
-            this._itemMenuBebi.remove_style_class_name('insensitive');
-        }
-    }
-
-    _desabilitarBotao() {
-        if (this._itemMenuBebi) {
-            this._itemMenuBebi.set_reactive(false);
-            this._itemMenuBebi.add_style_class_name('insensitive');
-        }
+        return false;
     }
 
     enable() {
         this._settings = this.getSettings();
 
-        const desenho = Gio.icon_new_for_string(`${this.path}/assets/icons/copo-symbolic.svg`);
+        const arquivo = Gio.File.new_for_path(`${this.path}/assets/icons/copo-symbolic.svg`);
+        const desenho = new Gio.FileIcon({file: arquivo});
 
         const caixa = new St.BoxLayout();
         const icone = new St.Icon({
@@ -93,10 +82,10 @@ export default class CoposExtension extends Extension {
         });
 
         this._copos = this._settings.get_int('copos');
-        this._verificarDia();
+        this._checkDay();
 
         this._botao = new PanelMenu.Button(0.5, 'Copos de Água');
-        this._criarPainel(desenho);
+        this._createPanel(desenho);
 
         this._texto = new St.Label({
             text: `${this._copos}`,
@@ -104,21 +93,26 @@ export default class CoposExtension extends Extension {
         });
 
         this._itemMenuBebi = this._botao.menu.addAction('Bebi um copo', () => {
-            this._verificarDia();
+            this._checkDay();
             this._copos++;
-            this._atualizar();
+            this._update();
         });
 
-        this._itemMenuZerar = this._botao.menu.addAction('Zerar', () => {
+        this._botao.menu.addAction('Zerar', () => {
             this._copos = 0;
-            this._atualizar();
+            this._update();
+        });
+
+        this._botao.menu.connect('open-state-changed', (_menu, aberto) => {
+            if (aberto && this._checkDay())
+                this._update();
         });
 
         caixa.add_child(icone);
         caixa.add_child(this._texto);
         this._botao.add_child(caixa);
 
-        this._atualizar();
+        this._update();
 
         Main.panel.addToStatusArea(this.uuid, this._botao);
     }
@@ -131,6 +125,5 @@ export default class CoposExtension extends Extension {
         this._titulo = null;
         this._fila = null;
         this._itemMenuBebi = null;
-        this._itemMenuZerar = null;
     }
 }
