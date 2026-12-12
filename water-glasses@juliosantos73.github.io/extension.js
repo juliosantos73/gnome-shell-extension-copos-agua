@@ -7,8 +7,6 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-const GOAL = 8;
-
 export default class GlassesExtension extends Extension {
 
     _previewGlasses(index) {
@@ -44,20 +42,7 @@ export default class GlassesExtension extends Extension {
             if (!this._row.hover)
                 this._previewGlasses(-1);
         });
-        for (let i = 0; i < GOAL; i++) {
-            const glass = new St.Button({
-                style_class: 'water-glasses-button',
-                can_focus: true,
-                track_hover: true,
-                child: new St.Icon({gicon, style_class: 'water-glasses-glass'}),
-            });
-            glass.connect('clicked', () => this._toggleGlass(i));
-            glass.connect('notify::hover', () => {
-                if (glass.hover)
-                    this._previewGlasses(i);
-            });
-            this._row.add_child(glass);
-        }
+        this._buildGlasses(gicon);
 
         const panel = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
@@ -71,6 +56,25 @@ export default class GlassesExtension extends Extension {
         this._button.menu.addMenuItem(item);
     }
 
+    _buildGlasses(gicon) {
+        this._row.destroy_all_children();
+
+        for (let i = 0; i < this._goal; i++) {
+            const glass = new St.Button({
+                style_class: 'water-glasses-button',
+                can_focus: true,
+                track_hover: true,
+                child: new St.Icon({gicon, style_class: 'water-glasses-glass'}),
+            });
+            glass.connect('clicked', () => this._toggleGlass(i));
+            glass.connect('notify::hover', () => {
+                if (glass.hover)
+                    this._previewGlasses(i);
+            });
+            this._row.add_child(glass);
+        }
+    }
+
     _fillGlasses() {
         this._row.get_children().forEach((glass, i) => {
             if (i < this._glasses)
@@ -81,11 +85,11 @@ export default class GlassesExtension extends Extension {
     }
 
     _update() {
-        this._glasses = Math.max(0, Math.min(GOAL, this._glasses));
+        this._glasses = Math.max(0, Math.min(this._goal, this._glasses));
 
-        this._title.text = this._glasses >= GOAL
+        this._title.text = this._glasses >= this._goal
             ? 'Goal reached!'
-            : `${this._glasses} of ${GOAL} glasses`;
+            : `${this._glasses} of ${this._goal} glasses`;
 
         this._text.set_text(`${this._glasses}`);
 
@@ -127,6 +131,7 @@ export default class GlassesExtension extends Extension {
             style_class: 'system-status-icon',
         });
 
+        this._goal = this._settings.get_int('goal');
         this._glasses = this._settings.get_int('glasses');
         this._checkDay();
 
@@ -149,6 +154,12 @@ export default class GlassesExtension extends Extension {
                 this._update();
         });
 
+        this._goalChangedId = this._settings.connect('changed::goal', () => {
+            this._goal = this._settings.get_int('goal');
+            this._buildGlasses(gicon);
+            this._update();
+        });
+
         box.add_child(icon);
         box.add_child(this._text);
         this._button.add_child(box);
@@ -159,6 +170,10 @@ export default class GlassesExtension extends Extension {
     }
 
     disable() {
+        if (this._goalChangedId) {
+            this._settings.disconnect(this._goalChangedId);
+            this._goalChangedId = null;
+        }
         if (this._menuOpenId) {
             this._button.menu.disconnect(this._menuOpenId);
             this._menuOpenId = null;
