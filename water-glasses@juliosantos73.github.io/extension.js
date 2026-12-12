@@ -144,7 +144,7 @@ export default class GlassesExtension extends Extension {
             this._update();
         });
 
-        this._button.menu.connect('open-state-changed', (_menu, isOpen) => {
+        this._menuOpenId = this._button.menu.connect('open-state-changed', (_menu, isOpen) => {
             if (isOpen && this._checkDay())
                 this._update();
         });
@@ -159,6 +159,13 @@ export default class GlassesExtension extends Extension {
     }
 
     disable() {
+        if (this._menuOpenId) {
+            this._button.menu.disconnect(this._menuOpenId);
+            this._menuOpenId = null;
+        }
+        this._title?.destroy();
+        this._row?.destroy();
+        this._text?.destroy();
         this._button?.destroy();
         this._settings = null;
         this._button = null;
